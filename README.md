@@ -76,6 +76,8 @@ The smoothing constant `PEAK_SMOOTHING` (default 0.80) controls how fast the dis
 
 | Teensy Pin | Function |
 |------------|----------|
+| 0 | front_LED_07 (tier 2) |
+| 1 | front_LED_08 (tier 3) |
 | 2 | front_LED_01 (tier 5) |
 | 3 | front_LED_02 (tier 4) |
 | 4 | front_LED_03 (tier 3) |
@@ -86,8 +88,6 @@ The smoothing constant `PEAK_SMOOTHING` (default 0.80) controls how fast the dis
 | 11 | side_LED_08 (tier 5) |
 | 14 | front_LED_10 (tier 5) |
 | 15 | side_LED_01 (tier 2) |
-| 16 | front_LED_07 (tier 2) |
-| 17 | front_LED_08 (tier 3) |
 | 22 | front_LED_09 (tier 4) |
 | 24 | Serial6 TX to j4_receiver (receiver GPIO 2) |
 | 25 | Serial6 RX from j4_receiver (receiver GPIO 17) |
@@ -99,6 +99,8 @@ The smoothing constant `PEAK_SMOOTHING` (default 0.80) controls how fast the dis
 
 Audio Shield Rev D occupies 7, 8, 20, 21, 23 (I2S) and 18, 19 (I2C); the SD card uses the Teensy 4.1 built-in slot. All LED pins avoid those.
 
+**Every LED pin must be PWM-capable.** On the Teensy 4.1 that is 0-15, 18, 19, 22-25, 28, 29, 33, 36 and 37 (plus bottom pads); `analogWrite()` on any other pin silently does nothing, so an LED there never lights. front_LED_07/08 were on 16/17 (no PWM) until 2026-12-26 and never lit; they are on 0/1 now. Pins 0/1 are Serial1, which this firmware does not use, and they play no part in booting or USB upload (the Teensy loads code through its separate bootloader chip over USB). Pins 26, 27, 30-32, 34, 35, 38-41 are free but have no PWM.
+
 The shield is also wired to 6 (memory chip CS), 10/11/12/13 (its own SD slot: CS/MOSI/MISO/SCK) and 15 (volume thumbwheel), per PJRC's Rev D pin table. Four LED pins share those lines: 6, 10, 11 and 15. That is harmless as long as the shield's SD slot stays **empty**, the optional memory chip is **not fitted**, and the volume thumbwheel pot is **not soldered** (stock Rev D ships without either). Don't add any of those three without moving the LEDs that share their pins first.
 
 ## Pin diagram
@@ -109,16 +111,16 @@ edges read top-to-bottom; `*` marks a pin this firmware uses.
 ```
                           +======[ USB ]======+
                     GND  -| GND           VIN |-  5V
-                     0   -|  0            GND |-  GND
-                     1   -|  1           3.3V |-  3.3V
+  front_LED_07 (T2)  0  *-|  0            GND |-  GND
+  front_LED_08 (T3)  1  *-|  1           3.3V |-  3.3V
   front_LED_01 (T5)  2  *-|  2            23  |-  (audio I2S)
   front_LED_02 (T4)  3  *-|  3            22  |-* front_LED_09 (T4)
   front_LED_03 (T3)  4  *-|  4            21  |-  (audio I2S)
   front_LED_04 (T2)  5  *-|  5            20  |-  (audio I2S)
   front_LED_05 (T1)  6  *-|  6            19  |-  (audio I2C)
       (audio)        7   -|  7            18  |-  (audio I2C)
-      (audio)        8   -|  8            17  |-* front_LED_08 (T3)
-  front_LED_06 (T1)  9  *-|  9            16  |-* front_LED_07 (T2)
+      (audio)        8   -|  8            17  |-  (no PWM)
+  front_LED_06 (T1)  9  *-|  9            16  |-  (no PWM)
    side_LED_07 (T5)  10 *-| 10            15  |-* side_LED_01 (T2)
    side_LED_08 (T5)  11 *-| 11            14  |-* front_LED_10 (T5)
       (audio SD)     12  -| 12            13  |-  (audio SD, LED)
@@ -139,7 +141,7 @@ edges read top-to-bottom; `*` marks a pin this firmware uses.
    Audio Shield Rev D uses 7, 8, 20, 21, 23 (I2S) + 18, 19 (I2C) + built-in SD.
    The shield is also tied to 6, 10-13, 15 (memory CS, its SD slot, volume pot):
    keep its SD slot empty and no memory chip or volume pot fitted.
-   front_LED_01..10 = front row left to right (pins 2,3,4,5,6,9,16,17,22,14);
+   front_LED_01..10 = front row left to right (pins 2,3,4,5,6,9,0,1,22,14);
    front 05/06 light first. side_LED_01..08 = down the side, top to bottom
    (pins 15,28,29,33,36,37,10,11).
 ```

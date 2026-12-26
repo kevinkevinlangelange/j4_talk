@@ -25,6 +25,9 @@
 //                    FACES.TXT, and answers FACEOK:<key> / FACEERR:<key>.
 //                    A missing or unreadable FACES.TXT just means zero saved
 //                    faces -- boot never hangs on it. Line guard 48 -> 96.)
+//     last updated:  2026-12-26 -- CST (front_LED_07/08 moved from pins 16/17
+//                    to 0/1: 16 and 17 have no PWM on the Teensy 4.1, so
+//                    analogWrite() did nothing there and both LEDs never lit)
 //
 //           author:  Kevin Lange
 //      description:  Main code for Johnny 4 voice audio and mouth LEDs
@@ -127,7 +130,7 @@
 //  named after their physical position (see the layout further down):
 //    front row, left to right:
 //      front_LED_01=2   front_LED_02=3   front_LED_03=4   front_LED_04=5
-//      front_LED_05=6   front_LED_06=9   front_LED_07=16  front_LED_08=17
+//      front_LED_05=6   front_LED_06=9   front_LED_07=0   front_LED_08=1
 //      front_LED_09=22  front_LED_10=14
 //    down the side, top to bottom:
 //      side_LED_01=15   side_LED_02=28   side_LED_03=29   side_LED_04=33
@@ -160,7 +163,7 @@
 //   front row, left to right (front_LED_01 .. front_LED_10):
 //
 //     f01  f02  f03  f04  f05  ||  f06  f07  f08  f09  f10
-//      2    3    4    5    6   ||   9   16   17   22   14
+//      2    3    4    5    6   ||   9    0    1   22   14
 //
 //   down the side, top to bottom (side_LED_01 .. side_LED_08):
 //
@@ -187,14 +190,17 @@
 // ---------------------------------------------------------------------------
 // Pins 24/25 are Serial6 to the receiver and pins 38/39 have no PWM hardware
 // on the Teensy 4.1, so those four channels live on 14/15 and 10/11 instead.
+// Every LED pin MUST be PWM-capable (Teensy 4.1: 0-15, 18, 19, 22-25, 28, 29,
+// 33, 36, 37): analogWrite() on any other pin silently does nothing. 16/17
+// were that mistake; front 07/08 now use 0/1 (Serial1, unused here).
 #define FRONT_LED_01   2
 #define FRONT_LED_02   3
 #define FRONT_LED_03   4
 #define FRONT_LED_04   5
 #define FRONT_LED_05   6   // innermost pair -- first to light
 #define FRONT_LED_06   9   // innermost pair -- first to light
-#define FRONT_LED_07  16
-#define FRONT_LED_08  17
+#define FRONT_LED_07   0
+#define FRONT_LED_08   1
 #define FRONT_LED_09  22
 #define FRONT_LED_10  14
 
