@@ -28,6 +28,9 @@
 //     last updated:  2026-12-26 -- CST (front_LED_07/08 moved from pins 16/17
 //                    to 0/1: 16 and 17 have no PWM on the Teensy 4.1, so
 //                    analogWrite() did nothing there and both LEDs never lit)
+//     last updated:  2026-12-26 -- CST (LED pins renumbered in physical order:
+//                    front 01-10 = 0,1,2,3,4,5,6,9,10,11 (7/8 are audio I2S);
+//                    side 01-08 = 14,15,22,28,29,33,36,37. All PWM-capable.)
 //
 //           author:  Kevin Lange
 //      description:  Main code for Johnny 4 voice audio and mouth LEDs
@@ -129,12 +132,12 @@
 //  Mouth LED channels (PWM, via RFP30N06LE MOSFET gates) -- 18 LEDs total,
 //  named after their physical position (see the layout further down):
 //    front row, left to right:
-//      front_LED_01=2   front_LED_02=3   front_LED_03=4   front_LED_04=5
-//      front_LED_05=6   front_LED_06=9   front_LED_07=0   front_LED_08=1
-//      front_LED_09=22  front_LED_10=14
+//      front_LED_01=0   front_LED_02=1   front_LED_03=2   front_LED_04=3
+//      front_LED_05=4   front_LED_06=5   front_LED_07=6   front_LED_08=9
+//      front_LED_09=10  front_LED_10=11
 //    down the side, top to bottom:
-//      side_LED_01=15   side_LED_02=28   side_LED_03=29   side_LED_04=33
-//      side_LED_05=36   side_LED_06=37   side_LED_07=10   side_LED_08=11
+//      side_LED_01=14   side_LED_02=15   side_LED_03=22   side_LED_04=28
+//      side_LED_05=29   side_LED_06=33   side_LED_07=36   side_LED_08=37
 //
 //  Used by Audio Shield Rev D (do not reuse):
 //  07, 08, 20, 21, 23 (I2S) and 18, 19 (I2C)
@@ -163,11 +166,11 @@
 //   front row, left to right (front_LED_01 .. front_LED_10):
 //
 //     f01  f02  f03  f04  f05  ||  f06  f07  f08  f09  f10
-//      2    3    4    5    6   ||   9    0    1   22   14
+//      0    1    2    3    4   ||   5    6    9   10   11
 //
 //   down the side, top to bottom (side_LED_01 .. side_LED_08):
 //
-//     s01=15  s02=28  s03=29  s04=33  s05=36  s06=37  s07=10  s08=11
+//     s01=14  s02=15  s03=22  s04=28  s05=29  s06=33  s07=36  s08=37
 //
 // AMPLITUDE TIERS (each tier ADDS to the previous one):
 //   Level 0 (silence):  all off
@@ -188,30 +191,32 @@
 // ---------------------------------------------------------------------------
 // LED PIN NAMES (physical position -> Teensy pin)
 // ---------------------------------------------------------------------------
-// Pins 24/25 are Serial6 to the receiver and pins 38/39 have no PWM hardware
-// on the Teensy 4.1, so those four channels live on 14/15 and 10/11 instead.
+// Pins run in physical order: front 01-10 on 0-6 then 9-11 (7/8 are audio
+// I2S), side 01-08 on the next PWM pins up the board.
 // Every LED pin MUST be PWM-capable (Teensy 4.1: 0-15, 18, 19, 22-25, 28, 29,
-// 33, 36, 37): analogWrite() on any other pin silently does nothing. 16/17
-// were that mistake; front 07/08 now use 0/1 (Serial1, unused here).
-#define FRONT_LED_01   2
-#define FRONT_LED_02   3
-#define FRONT_LED_03   4
-#define FRONT_LED_04   5
-#define FRONT_LED_05   6   // innermost pair -- first to light
-#define FRONT_LED_06   9   // innermost pair -- first to light
-#define FRONT_LED_07   0
-#define FRONT_LED_08   1
-#define FRONT_LED_09  22
-#define FRONT_LED_10  14
+// 33, 36, 37): analogWrite() on any other pin silently does nothing (16/17
+// were once used by mistake and those LEDs never lit). Not usable here:
+// 7/8/18-21/23 audio shield, 12/13 shield SD SPI, 24/25 Serial6.
+// Pins 0/1 are Serial1, unused by this firmware.
+#define FRONT_LED_01   0
+#define FRONT_LED_02   1
+#define FRONT_LED_03   2
+#define FRONT_LED_04   3
+#define FRONT_LED_05   4   // innermost pair -- first to light
+#define FRONT_LED_06   5   // innermost pair -- first to light
+#define FRONT_LED_07   6
+#define FRONT_LED_08   9
+#define FRONT_LED_09  10
+#define FRONT_LED_10  11
 
-#define SIDE_LED_01   15
-#define SIDE_LED_02   28
-#define SIDE_LED_03   29
-#define SIDE_LED_04   33
-#define SIDE_LED_05   36
-#define SIDE_LED_06   37
-#define SIDE_LED_07   10
-#define SIDE_LED_08   11
+#define SIDE_LED_01   14
+#define SIDE_LED_02   15
+#define SIDE_LED_03   22
+#define SIDE_LED_04   28
+#define SIDE_LED_05   29
+#define SIDE_LED_06   33
+#define SIDE_LED_07   36
+#define SIDE_LED_08   37
 
 // ---------------------------------------------------------------------------
 // AMPLITUDE TIER PIN GROUPS (built from the position names above)
